@@ -1,63 +1,27 @@
-# TheKade - NoPolinHub
+# BidWave
 
-NoPolinHub is a centralized system built with a **microservice
-architecture** to reduce queues (polin) in Sri Lanka.\
-It supports multiple government services like train ticket booking,
-motor department queue booking, and other related services.
+**Status:** Under Construction
 
-## 🚀 Features
+Detailed project description will be added soon.
 
-- Citizen and Admin user types\
-- Train ticket booking system\
-- Motor department queue booking\
-- Scalable microservice architecture\
-- PostgreSQL as the database\
-- Authentication and Authorization with JWT\
-- API Gateway support
+## Repository Structure
 
-## 🏗️ Tech Stack
-
-- **Backend**: Spring Boot (Microservices)
-- **Database**: PostgreSQL
-- **Frontend**: React / Next.js (optional future integration)
-- **Containerization**: Docker, Docker Compose
-- **Security**: JWT-based authentication
-- **Other Tools**: Maven, GitHub Actions (CI/CD ready)
-
-## 📂 Project Structure
-
-    TheKade_NoPolinHub/
-    │── backend
-        |── api-gateway/
-        │── appointment-service/
-        │── auth-service/
-    │── frontend
-    │── docker-compose.yml
-    │── README.md
-
-## 🐳 Running with Docker
-
-Build and run services:
-
-```sh
-docker compose up --build
+```
+.
+├── backend/  # SpringBoot backend with JWT auth and PostgreSQL
+├── frontend/  # Next.js frontend using App Router and TypeScript
+└── README.md  # This file
 ```
 
-Stop services:
+## Setup Guides
 
-```sh
-docker compose down
-```
+- **Backend Setup:** See [`backend/README.md`](backend/README.md)  
+   Includes instructions for virtual environment, dependencies, database, environment variables, and running the API.
 
-## 🗄️ Database
+- **Frontend Setup:** See [`frontend/README.md`](frontend/README.md)  
+   Includes instructions for Node.js setup, dependencies, environment variables, and running the development server.
 
-PostgreSQL is used for persistence. To export the DB:
+## Notes
 
-```sh
-pg_dump -U <username> -d <database> -F c -f dump.sql
-```
-
-## 👥 Team
-
-- Developed by **The Kade** team
-- For Sri Lanka government service digitalization projects
+- Use the backend API URL in the frontend `.env.local` file.
+- Make sure to follow each folder’s README for proper environment setup.
