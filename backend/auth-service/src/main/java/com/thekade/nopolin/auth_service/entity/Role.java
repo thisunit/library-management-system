@@ -1,0 +1,6 @@
+package com.thekade.nopolin.auth_service.entity;
+
+public enum Role {
+    ADMIN,
+    USER
+}
