@@ -4,21 +4,11 @@ import type React from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import {
-  Eye,
-  EyeOff,
-  Lock,
-  User,
-  AlertCircle,
-  HelpCircle,
-  Phone,
-  Mail,
-} from "lucide-react";
+import { Eye, EyeOff, Lock, User, AlertCircle } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 
 export default function Login() {
@@ -94,7 +84,7 @@ export default function Login() {
               transition={{ delay: 0.3 }}
             >
               <h2 className="text-4xl font-black bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">
-                BidWave
+                Library System
               </h2>
               <div className="h-1 w-16 bg-gradient-to-r from-gray-600 to-gray-500 rounded-full mt-2" />
             </motion.div>
@@ -106,8 +96,8 @@ export default function Login() {
               transition={{ delay: 0.4 }}
             >
               <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
-                Join auctions, place bids, and track items in real-time on the
-                BidWave platform.
+                Sign in to access the library management system and manage
+                books, members, and transactions.
               </p>
             </motion.div>
 
@@ -274,7 +264,7 @@ export default function Login() {
                   href="/register"
                   className="font-medium text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
                 >
-                  Sign up here
+                  Register here
                 </Link>
               </p>
             </motion.div>
@@ -359,7 +349,7 @@ export default function Login() {
               transition={{ delay: 0.5, duration: 0.8 }}
             >
               <h2 className="text-3xl font-bold text-white drop-shadow-2xl">
-                Bid Smarter, Win More
+                Knowledge at Your Fingertips
               </h2>
             </motion.div>
 
@@ -376,13 +366,13 @@ export default function Login() {
                 transition={{ delay: 0.9, type: "spring" }}
               >
                 <div className="inline-flex items-center px-8 py-3 rounded-full backdrop-blur-md bg-white/20 text-white border border-white/30 shadow-xl shadow-gray-900/20">
-                  <span className="text-sm font-semibold">Live Auctions</span>
+                  <span className="text-sm font-semibold">Digital Library</span>
                 </div>
               </motion.div>
 
               <p className="text-white text-base drop-shadow-lg leading-relaxed max-w-md">
-                Explore items, place bids, and track your auction activity — all
-                on one unified platform.
+                Browse our collection, borrow books, and manage your reading
+                journey — all in one comprehensive platform.
               </p>
             </motion.div>
           </div>

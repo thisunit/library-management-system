@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  Calendar,
   Home,
-  Bus,
-  MapPin,
-  Clock,
+  BookOpen,
+  Users,
+  BookMarked,
+  AlertCircle,
+  DollarSign,
   BarChart3,
   LogOut,
-  Grid3X3,
   User,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -29,7 +29,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { signOut, useSession } from "next-auth/react";
 
-// Citizen menu items
+// Library Management menu items
 const navItems = [
   {
     title: "Dashboard",
@@ -37,39 +37,39 @@ const navItems = [
     icon: Home,
   },
   {
-    title: "Services",
-    url: "/services",
-    icon: Grid3X3,
+    title: "Books",
+    url: "/dashboard/books",
+    icon: BookOpen,
+  },
+  {
+    title: "Members",
+    url: "/dashboard/members",
+    icon: Users,
+  },
+  {
+    title: "Transactions",
+    url: "/dashboard/transactions",
+    icon: BookMarked,
+  },
+  {
+    title: "Overdue Books",
+    url: "/dashboard/overdue",
+    icon: AlertCircle,
+  },
+  {
+    title: "Fines",
+    url: "/dashboard/fines",
+    icon: DollarSign,
+  },
+  {
+    title: "Reports",
+    url: "/dashboard/reports",
+    icon: BarChart3,
   },
   {
     title: "Profile",
-    url: "/profile",
+    url: "/dashboard/profile",
     icon: User,
-  },
-  {
-    title: "Appointments",
-    url: "/dashboard/appointments",
-    icon: Calendar,
-  },
-  {
-    title: "Queue Management",
-    url: "/dashboard/queue",
-    icon: Clock,
-  },
-  {
-    title: "Locations",
-    url: "/dashboard/locations",
-    icon: MapPin,
-  },
-  {
-    title: "Transport",
-    url: "/dashboard/transport",
-    icon: Bus,
-  },
-  {
-    title: "Analytics",
-    url: "/dashboard/analytics",
-    icon: BarChart3,
   },
 ];
 
@@ -79,11 +79,6 @@ export function AppSidebar() {
   if (!session) {
     return null; // Don't render sidebar if not authenticated
   }
-
-  const user = {
-    username: session.user.username || "Guest",
-    role: session.user.role?.toUpperCase() || "USER",
-  };
 
   return (
     <Sidebar
@@ -110,9 +105,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>
-            {user.role === "ADMIN" ? "Administration" : "Main Menu"}
-          </SidebarGroupLabel>
+          <SidebarGroupLabel>Library Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item, index) => (

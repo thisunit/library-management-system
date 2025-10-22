@@ -9,16 +9,14 @@ import {
   Lock,
   CreditCard,
   AlertCircle,
-  HelpCircle,
-  Phone,
-  Mail,
   UserCheck,
+  Mail,
+  Phone,
 } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 
 export default function Register() {
@@ -88,11 +86,11 @@ export default function Register() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          username: formData.nic, // Changed from username to nic
+          username: formData.nic,
           password: formData.password,
           email: formData.email,
           phone: formData.phone,
-          role: "CITIZEN", // Hardcoded role as CITIZEN
+          role: "ADMIN", // Admin registration only
         }),
       });
 
@@ -138,7 +136,7 @@ export default function Register() {
               transition={{ delay: 0.3 }}
             >
               <h2 className="text-4xl font-black bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-200 dark:to-gray-400 bg-clip-text text-transparent">
-                BidWave
+                Library System
               </h2>
               <div className="h-1 w-16 bg-gradient-to-r from-gray-600 to-gray-500 rounded-full mt-2" />
             </motion.div>
@@ -150,8 +148,7 @@ export default function Register() {
               transition={{ delay: 0.4 }}
             >
               <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
-                Join auctions, place bids, and track items in real-time on the
-                BidWave platform.
+                Create an account to access the library management system.
               </p>
             </motion.div>
 
@@ -479,7 +476,7 @@ export default function Register() {
               transition={{ delay: 0.5, duration: 0.8 }}
             >
               <h2 className="text-3xl font-bold text-white drop-shadow-2xl">
-                Bid Smarter, Win More
+                Administrator Registration
               </h2>
             </motion.div>
 
@@ -496,13 +493,13 @@ export default function Register() {
                 transition={{ delay: 0.9, type: "spring" }}
               >
                 <div className="inline-flex items-center px-8 py-3 rounded-full backdrop-blur-md bg-white/20 text-white border border-white/30 shadow-xl shadow-gray-900/20">
-                  <span className="text-sm font-semibold">Live Auctions</span>
+                  <span className="text-sm font-semibold">Admin Access</span>
                 </div>
               </motion.div>
 
               <p className="text-white text-base drop-shadow-lg leading-relaxed max-w-md">
-                Explore items, place bids, and track your auction activity — all
-                on one unified platform.
+                Manage books, members, transactions, and oversee the entire
+                library system.
               </p>
             </motion.div>
           </div>

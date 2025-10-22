@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NoPolin Hub",
+  title: "Library Management System",
   description:
-    "A centralized, user-friendly portal to book government service appointments in Sri Lanka skip the queues, save time, and breeze through official processes. Built by The Kade team to make bureaucracy less painful and more efficient.",
+    "A comprehensive library management system for managing books, members, transactions, and fines. Track book inventory, member information, borrowing history, and overdue books efficiently.",
 };
 
 export default function RootLayout({

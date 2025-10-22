@@ -28,6 +28,7 @@ export async function middleware(req: NextRequest) {
     if (isPublic && token && !isExpired) {
       return NextResponse.redirect(new URL("/dashboard", req.url));
     }
+
     return NextResponse.next();
   } catch (err) {
     return new NextResponse(
