@@ -21,10 +21,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 
 @Data
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -38,25 +39,25 @@ public class User implements UserDetails {
     protected Long id;
 
     @Column(name = "username", nullable = false, unique = true)
-    private String username;
+    protected String username;
 
     @Column(name = "password", nullable = false)
-    private String password;
+    protected String password;
 
     @Column(name = "email", nullable = false, unique = true)
-    private String email;
+    protected String email;
 
     @Builder.Default
     @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
-    private Role role = Role.USER;
+    protected Role role = Role.USER;
 
     @Column(name = "phone_number", nullable = true, unique = true, length = 13)
-    private String phoneNumber;
+    protected String phoneNumber;
     
     @Builder.Default
     @Column(name = "active", nullable = false)
-    private boolean active = true;
+    protected boolean active = true;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
