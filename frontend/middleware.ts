@@ -26,7 +26,12 @@ export async function middleware(req: NextRequest) {
     }
 
     if (isPublic && token && !isExpired) {
-      return NextResponse.redirect(new URL("/dashboard", req.url));
+      return NextResponse.redirect(new URL("/dashboard/books", req.url));
+    }
+
+    // Redirect /dashboard to /dashboard/books
+    if (pathname === "/dashboard" && token && !isExpired) {
+      return NextResponse.redirect(new URL("/dashboard/books", req.url));
     }
 
     return NextResponse.next();
