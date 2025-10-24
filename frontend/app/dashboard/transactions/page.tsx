@@ -16,6 +16,7 @@ import {
   X,
   Loader2,
   CalendarPlus,
+  Trash2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -197,6 +198,19 @@ export default function TransactionsPage() {
       await fetchData();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to extend due date");
+    }
+  };
+
+  const handleDeleteTransaction = async (transactionId: number) => {
+    if (!confirm("Are you sure you want to delete this transaction?")) return;
+
+    try {
+      await transactionsAPI.delete(transactionId);
+      await fetchData();
+    } catch (err) {
+      alert(
+        err instanceof Error ? err.message : "Failed to delete transaction"
+      );
     }
   };
 
@@ -385,6 +399,15 @@ export default function TransactionsPage() {
                               <RotateCcw className="h-4 w-4 text-red-600 dark:text-red-400" />
                             </button>
                           )}
+                          <button
+                            onClick={() =>
+                              handleDeleteTransaction(transaction.id)
+                            }
+                            className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                            title="Delete Transaction"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
+                          </button>
                         </div>
                       </td>
                     </tr>
