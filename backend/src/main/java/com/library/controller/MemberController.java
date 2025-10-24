@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.library.dto.MemberDTO;
 import com.library.dto.MemberResponseDTO;
+import com.library.dto.MemberUpdateDTO;
 import com.library.service.MemberService;
 
 import jakarta.validation.Valid;
@@ -69,8 +70,8 @@ public class MemberController {
     @PutMapping("/{id}")
     public ResponseEntity<MemberResponseDTO> updateMember(
             @PathVariable Long id,
-            @Valid @RequestBody MemberDTO memberDTO) {
-        MemberResponseDTO response = memberService.updateMember(id, memberDTO);
+            @Valid @RequestBody MemberUpdateDTO memberUpdateDTO) {
+        MemberResponseDTO response = memberService.updateMember(id, memberUpdateDTO);
         return ResponseEntity.ok(response);
     }
 
