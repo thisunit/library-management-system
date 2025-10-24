@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.library.dto.MemberDTO;
 import com.library.dto.MemberResponseDTO;
+import com.library.dto.MemberUpdateDTO;
 import com.library.entity.Member;
 import com.library.entity.Role;
 import com.library.repository.MemberRepository;
@@ -86,20 +87,20 @@ public class MemberService {
     }
 
     @Transactional
-    public MemberResponseDTO updateMember(Long id, MemberDTO memberDTO) {
+    public MemberResponseDTO updateMember(Long id, MemberUpdateDTO memberUpdateDTO) {
         Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Member not found with id: " + id));
 
-        member.setEmail(memberDTO.getEmail());
-        member.setPhoneNumber(memberDTO.getPhoneNumber());
-        member.setMembershipType(memberDTO.getMembershipType());
-        member.setMembershipExpiryDate(memberDTO.getMembershipExpiryDate());
-        member.setAddress(memberDTO.getAddress());
-        member.setDateOfBirth(memberDTO.getDateOfBirth());
-        member.setEmergencyContact(memberDTO.getEmergencyContact());
+        member.setEmail(memberUpdateDTO.getEmail());
+        member.setPhoneNumber(memberUpdateDTO.getPhoneNumber());
+        member.setMembershipType(memberUpdateDTO.getMembershipType());
+        member.setMembershipExpiryDate(memberUpdateDTO.getMembershipExpiryDate());
+        member.setAddress(memberUpdateDTO.getAddress());
+        member.setDateOfBirth(memberUpdateDTO.getDateOfBirth());
+        member.setEmergencyContact(memberUpdateDTO.getEmergencyContact());
         
-        if (memberDTO.getMaxBooksAllowed() != null) {
-            member.setMaxBooksAllowed(memberDTO.getMaxBooksAllowed());
+        if (memberUpdateDTO.getMaxBooksAllowed() != null) {
+            member.setMaxBooksAllowed(memberUpdateDTO.getMaxBooksAllowed());
         }
 
         member = memberRepository.save(member);
