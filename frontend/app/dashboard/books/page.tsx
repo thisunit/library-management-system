@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import {
   BookOpen,
   Plus,
@@ -18,7 +18,6 @@ import {
   CheckCircle,
   XCircle,
   Filter,
-  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -242,136 +241,41 @@ export default function BooksManagement() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-800 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-3 mb-3">
-            <motion.div
-              className="p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/30"
-              whileHover={{ scale: 1.05, rotate: 5 }}
-              transition={{ type: "spring", stiffness: 400 }}
-            >
-              <BookOpen className="h-8 w-8 text-white" />
-            </motion.div>
-            <div>
-              <h1 className="text-4xl font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
-                Books Management
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                Manage your library&apos;s book catalog
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Statistics Cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"
-        >
-          <motion.div
-            whileHover={{
-              y: -4,
-              boxShadow: "0 20px 25px -5px rgba(59, 130, 246, 0.2)",
-            }}
-            className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-blue-100 text-sm font-medium">Total Books</p>
-                <p className="text-3xl font-bold mt-1">{stats.total}</p>
-              </div>
-              <BookOpen className="h-12 w-12 text-blue-200 opacity-80" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            whileHover={{
-              y: -4,
-              boxShadow: "0 20px 25px -5px rgba(34, 197, 94, 0.2)",
-            }}
-            className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white shadow-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-green-100 text-sm font-medium">Available</p>
-                <p className="text-3xl font-bold mt-1">{stats.available}</p>
-              </div>
-              <CheckCircle className="h-12 w-12 text-green-200 opacity-80" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            whileHover={{
-              y: -4,
-              boxShadow: "0 20px 25px -5px rgba(239, 68, 68, 0.2)",
-            }}
-            className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-6 text-white shadow-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-red-100 text-sm font-medium">Out of Stock</p>
-                <p className="text-3xl font-bold mt-1">{stats.outOfStock}</p>
-              </div>
-              <XCircle className="h-12 w-12 text-red-200 opacity-80" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            whileHover={{
-              y: -4,
-              boxShadow: "0 20px 25px -5px rgba(168, 85, 247, 0.2)",
-            }}
-            className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-6 text-white shadow-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-purple-100 text-sm font-medium">
-                  Total Copies
-                </p>
-                <p className="text-3xl font-bold mt-1">{stats.totalCopies}</p>
-              </div>
-              <Package className="h-12 w-12 text-purple-200 opacity-80" />
-            </div>
-          </motion.div>
-        </motion.div>
+        <div className="mb-6">
+          <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
+            Books
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
+            Manage your library catalog
+          </p>
+        </div>
 
         {/* Search and Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mb-6"
-        >
-          <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-6">
+        <div className="mb-6">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
             <div className="flex flex-col lg:flex-row gap-4">
               {/* Search */}
-              <div className="flex-1 relative group">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                   type="text"
                   placeholder="Search by title, author, ISBN, category, or publisher..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-12 h-12 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="pl-12 h-12 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-600"
                 />
               </div>
 
               {/* Category Filter */}
-              <div className="relative group lg:w-64">
-                <Filter className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-blue-500 transition-colors z-10" />
+              <div className="relative lg:w-64">
+                <Filter className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="pl-12 h-12 w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer"
+                  className="pl-12 h-12 w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 text-sm focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-600 appearance-none cursor-pointer"
                 >
                   <option value="all">All Categories</option>
                   {BOOK_CATEGORIES.map((category) => (
@@ -383,33 +287,24 @@ export default function BooksManagement() {
               </div>
 
               {/* Add Button */}
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+              <Button
+                onClick={handleAddBook}
+                className="h-12 px-6 bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 rounded-xl"
               >
-                <Button
-                  onClick={handleAddBook}
-                  className="h-12 px-6 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white rounded-xl shadow-lg shadow-blue-500/30 transition-all"
-                >
-                  <Plus className="h-5 w-5 mr-2" />
-                  Add New Book
-                </Button>
-              </motion.div>
+                <Plus className="h-5 w-5 mr-2" />
+                Add New Book
+              </Button>
             </div>
 
             {/* Active Filters Display */}
             {(searchQuery || selectedCategory !== "all") && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700"
-              >
+              <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm text-gray-600 dark:text-gray-400">
                     Active filters:
                   </span>
                   {searchQuery && (
-                    <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 hover:bg-blue-200">
+                    <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                       Search: {searchQuery}
                       <X
                         className="h-3 w-3 ml-1 cursor-pointer"
@@ -418,7 +313,7 @@ export default function BooksManagement() {
                     </Badge>
                   )}
                   {selectedCategory !== "all" && (
-                    <Badge className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 hover:bg-purple-200">
+                    <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                       Category: {selectedCategory}
                       <X
                         className="h-3 w-3 ml-1 cursor-pointer"
@@ -431,15 +326,15 @@ export default function BooksManagement() {
                       setSearchQuery("");
                       setSelectedCategory("all");
                     }}
-                    className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 ml-2"
+                    className="text-sm text-gray-600 hover:text-gray-700 dark:text-gray-400 ml-2"
                   >
                     Clear all
                   </button>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
-        </motion.div>
+        </div>
 
         {/* Books Grid */}
         {isLoading ? (

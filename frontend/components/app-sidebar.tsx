@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  Home,
-  BookOpen,
-  Users,
-  BookMarked,
-  AlertCircle,
-  DollarSign,
-  BarChart3,
-  LogOut,
-  User,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { BookOpen, Users, BookMarked, DollarSign, LogOut } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -32,11 +21,6 @@ import { signOut, useSession } from "next-auth/react";
 // Library Management menu items
 const navItems = [
   {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: Home,
-  },
-  {
     title: "Books",
     url: "/dashboard/books",
     icon: BookOpen,
@@ -52,24 +36,9 @@ const navItems = [
     icon: BookMarked,
   },
   {
-    title: "Overdue Books",
-    url: "/dashboard/overdue",
-    icon: AlertCircle,
-  },
-  {
     title: "Fines",
     url: "/dashboard/fines",
     icon: DollarSign,
-  },
-  {
-    title: "Reports",
-    url: "/dashboard/reports",
-    icon: BarChart3,
-  },
-  {
-    title: "Profile",
-    url: "/dashboard/profile",
-    icon: User,
   },
 ];
 
@@ -93,9 +62,9 @@ export function AppSidebar() {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <Link href="/dashboard" className="flex items-center gap-2">
-                <span className="text-2xl font-black text-gray-800 dark:text-gray-200">
-                  NoPolin HUB
+              <Link href="/dashboard/books" className="flex items-center gap-2">
+                <span className="text-2xl font-semibold text-gray-800 dark:text-gray-200">
+                  Library System
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -108,25 +77,18 @@ export function AppSidebar() {
           <SidebarGroupLabel>Library Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item, index) => (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1, duration: 0.3 }}
-                >
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      className="hover:bg-white/50 dark:hover:bg-slate-800/50 hover:backdrop-blur-sm transition-all duration-200"
-                    >
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </motion.div>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    className="hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  >
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -134,16 +96,11 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-4">
-        <motion.div
-          className="flex items-center justify-between"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.3 }}
-        >
+        <div className="flex items-center justify-between">
           <ThemeToggle />
           <SidebarMenuButton
             asChild
-            className="hover:bg-white/50 dark:hover:bg-slate-800/50 hover:backdrop-blur-sm transition-all duration-200"
+            className="hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
             <button
               onClick={() =>
@@ -157,7 +114,7 @@ export function AppSidebar() {
               <span>Logout</span>
             </button>
           </SidebarMenuButton>
-        </motion.div>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
