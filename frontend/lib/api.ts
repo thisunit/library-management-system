@@ -39,7 +39,9 @@ async function fetchAPI<T>(
     throw new Error(error || `API Error: ${response.status}`);
   }
 
-  return response.json();
+  // Handle empty responses (like DELETE 204 No Content)
+  const text = await response.text();
+  return text ? JSON.parse(text) : ({} as T);
 }
 
 // Books API
@@ -123,6 +125,10 @@ export const transactionsAPI = {
   extend: (id: number, days: number = 7) =>
     fetchAPI<BorrowTransaction>(`/api/transactions/${id}/extend?days=${days}`, {
       method: "PUT",
+    }),
+  delete: (id: number) =>
+    fetchAPI<void>(`/api/transactions/${id}`, {
+      method: "DELETE",
     }),
   updateOverdueStatus: () =>
     fetchAPI<void>("/api/transactions/update-overdue-status", {
