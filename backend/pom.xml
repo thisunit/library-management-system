@@ -8,11 +8,11 @@
 		<version>3.5.4</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.thekade.nopolin</groupId>
-	<artifactId>auth-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name>auth-service</name>
-	<description>Demo project for Spring Boot</description>
+	<groupId>com.library</groupId>
+	<artifactId>library-system</artifactId>
+	<version>1.0.0</version>
+	<name>Library Management System</name>
+	<description>Library Management System with Spring Boot</description>
 	<url/>
 	<licenses>
 		<license/>
