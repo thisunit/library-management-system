@@ -1,318 +1,554 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import {
-  DollarSign,
   Search,
-  User,
-  CheckCircle,
-  Clock,
+  DollarSign,
   AlertCircle,
+  CheckCircle,
+  Plus,
+  X,
+  Loader2,
+  Trash2,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { finesAPI } from "@/lib/api";
-import type { Fine } from "@/types/library";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { finesAPI, membersAPI, transactionsAPI } from "@/lib/api";
+import type { Fine, Member, BorrowTransaction } from "@/types/library";
 
 export default function FinesPage() {
   const [fines, setFines] = useState<Fine[]>([]);
-  const [filteredFines, setFilteredFines] = useState<Fine[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [members, setMembers] = useState<Member[]>([]);
+  const [transactions, setTransactions] = useState<BorrowTransaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    memberId: 0,
+    transactionId: 0,
+    amount: 0,
+    reason: "OVERDUE",
+    description: "",
+  });
 
   useEffect(() => {
-    fetchFines();
+    fetchData();
   }, []);
 
-  useEffect(() => {
-    let filtered = fines;
-
-    if (searchQuery.trim() !== "") {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (f) =>
-          f.memberName.toLowerCase().includes(query) ||
-          f.reason.toLowerCase().includes(query)
-      );
-    }
-
-    if (statusFilter !== "all") {
-      filtered = filtered.filter((f) => f.status === statusFilter);
-    }
-
-    setFilteredFines(filtered);
-  }, [searchQuery, statusFilter, fines]);
-
-  const fetchFines = async () => {
+  const fetchData = async () => {
     try {
-      setIsLoading(true);
-      const data = await finesAPI.getAll();
-      setFines(data);
-      setFilteredFines(data);
+      setLoading(true);
+      setError(null); // Clear errors when fetching
+      const [finesData, membersData, transactionsData] = await Promise.all([
+        finesAPI.getAll(),
+        membersAPI.getAll(),
+        transactionsAPI.getAll(),
+      ]);
+      setFines(finesData);
+      setMembers(membersData);
+      setTransactions(transactionsData);
     } catch (err) {
+      setError("Failed to load data");
       console.error(err);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const handlePayFine = async (fineId: number) => {
+  const handlePayFine = async (id: number) => {
     try {
-      await finesAPI.markAsPaid(fineId);
-      await fetchFines();
-    } catch {
-      alert("Failed to mark fine as paid");
+      await finesAPI.markAsPaid(id);
+      await fetchData();
+    } catch (err) {
+      console.error("Failed to mark fine as paid:", err);
     }
   };
 
-  const handleWaiveFine = async (fineId: number) => {
+  const handleWaiveFine = async (id: number) => {
     try {
-      await finesAPI.waive(fineId, "Waived by admin");
-      await fetchFines();
-    } catch {
-      alert("Failed to waive fine");
+      await finesAPI.waive(id, "");
+      await fetchData();
+    } catch (err) {
+      console.error("Failed to waive fine:", err);
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const config = {
-      PENDING: {
-        color:
-          "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
-        icon: Clock,
-      },
-      PAID: {
-        color:
-          "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-        icon: CheckCircle,
-      },
-      WAIVED: {
-        color: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-        icon: AlertCircle,
-      },
-    };
-
-    const { color, icon: Icon } =
-      config[status as keyof typeof config] || config.PENDING;
-
-    return (
-      <Badge className={`${color} flex items-center gap-1`}>
-        <Icon className="h-3 w-3" />
-        {status}
-      </Badge>
-    );
+  const handleAddFine = () => {
+    setShowAddModal(true);
+    setFormData({
+      memberId: 0,
+      transactionId: 0,
+      amount: 0,
+      reason: "OVERDUE",
+      description: "",
+    });
+    setError(null);
   };
 
-  const stats = {
-    total: fines.length,
-    pending: fines.filter((f) => f.status === "PENDING").length,
-    paid: fines.filter((f) => f.status === "PAID").length,
-    totalAmount: fines
-      .filter((f) => f.status === "PENDING")
-      .reduce((sum, f) => sum + f.amount, 0),
+  const handleSubmitAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const submitData: any = {
+        memberId: formData.memberId,
+        amount: formData.amount,
+        reason: formData.reason,
+      };
+
+      if (formData.transactionId > 0) {
+        submitData.transactionId = formData.transactionId;
+      }
+
+      if (formData.description.trim()) {
+        submitData.description = formData.description;
+      }
+
+      await finesAPI.create(submitData);
+      await fetchData();
+      closeModals();
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to create fine");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  const handleDeleteFine = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this fine?")) return;
+
+    try {
+      await finesAPI.delete(id);
+      await fetchData();
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to delete fine";
+      console.error("Failed to delete fine:", errorMessage);
+      alert("Error: " + errorMessage);
+    }
+  };
+  const closeModals = () => {
+    setShowAddModal(false);
+    setError(null);
+  };
+
+  const filteredFines = fines.filter((fine) => {
+    const matchesSearch = fine.memberName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === "ALL" || fine.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalFines = fines.reduce((sum, fine) => sum + fine.amount, 0);
+  const paidFines = fines
+    .filter((fine) => fine.status === "PAID")
+    .reduce((sum, fine) => sum + fine.amount, 0);
+  const outstandingFines = fines
+    .filter((fine) => fine.status === "PENDING")
+    .reduce((sum, fine) => sum + fine.amount, 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+    <div className="p-6 space-y-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">Fines</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Manage library fines and payments
+          </p>
+        </div>
+        <Button
+          onClick={handleAddFine}
+          className="flex items-center gap-2 bg-gray-900 text-white hover:bg-gray-800 rounded-xl px-4 py-2"
         >
-          <div className="flex items-center justify-between mb-6">
+          <Plus className="h-4 w-4" />
+          Add Fine
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
+              <DollarSign className="h-5 w-5 text-gray-600" />
+            </div>
             <div>
-              <h1 className="text-4xl font-semibold text-gray-900 dark:text-white tracking-tight">
-                Fines
-              </h1>
-              <p className="text-gray-500 dark:text-gray-400 mt-1">
-                {stats.total} fines
+              <p className="text-sm text-gray-500">Total Fines</p>
+              <p className="text-xl font-semibold text-gray-900">
+                ${totalFines.toFixed(2)}
               </p>
             </div>
           </div>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6"
-        >
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              Total Fines
-            </p>
-            <p className="text-3xl font-semibold text-gray-900 dark:text-white">
-              {stats.total}
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              Pending
-            </p>
-            <p className="text-3xl font-semibold text-yellow-600 dark:text-yellow-500">
-              {stats.pending}
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              Paid
-            </p>
-            <p className="text-3xl font-semibold text-green-600 dark:text-green-500">
-              {stats.paid}
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              Outstanding
-            </p>
-            <p className="text-3xl font-semibold text-red-600 dark:text-red-500">
-              ${stats.totalAmount.toFixed(2)}
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Search and Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mb-6"
-        >
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4">
-            <div className="flex flex-col lg:flex-row gap-3">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Search by member or book..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                />
-              </div>
-
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm"
-              >
-                <option value="all">All Status</option>
-                <option value="PENDING">Pending</option>
-                <option value="PAID">Paid</option>
-                <option value="WAIVED">Waived</option>
-              </select>
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Paid</p>
+              <p className="text-xl font-semibold text-gray-900">
+                ${paidFines.toFixed(2)}
+              </p>
             </div>
           </div>
-        </motion.div>
-
-        {/* Fines List */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white"></div>
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100">
+              <AlertCircle className="h-5 w-5 text-red-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Outstanding</p>
+              <p className="text-xl font-semibold text-gray-900">
+                ${outstandingFines.toFixed(2)}
+              </p>
+            </div>
           </div>
-        ) : filteredFines.length === 0 ? (
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-12 text-center">
-            <DollarSign className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-            <p className="text-gray-500 dark:text-gray-400">No fines found</p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-200 p-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Search by member name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 rounded-xl border-gray-200"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => setStatusFilter("ALL")}
+              className={`rounded-xl px-4 py-2 ${
+                statusFilter === "ALL"
+                  ? "bg-gray-900 text-white"
+                  : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              All
+            </Button>
+            <Button
+              onClick={() => setStatusFilter("PENDING")}
+              className={`rounded-xl px-4 py-2 ${
+                statusFilter === "PENDING"
+                  ? "bg-gray-900 text-white"
+                  : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              Pending
+            </Button>
+            <Button
+              onClick={() => setStatusFilter("PAID")}
+              className={`rounded-xl px-4 py-2 ${
+                statusFilter === "PAID"
+                  ? "bg-gray-900 text-white"
+                  : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              Paid
+            </Button>
+            <Button
+              onClick={() => setStatusFilter("WAIVED")}
+              className={`rounded-xl px-4 py-2 ${
+                statusFilter === "WAIVED"
+                  ? "bg-gray-900 text-white"
+                  : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              Waived
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {loading ? (
+          <div className="flex items-center justify-center p-12">
+            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+          </div>
+        ) : error ? (
+          <div className="flex items-center justify-center p-12">
+            <p className="text-red-600">{error}</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Member
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Amount
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Reason
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Issue Date
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredFines.length === 0 ? (
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Member
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Amount
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Reason
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Issued Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {filteredFines.map((fine, index) => (
-                    <motion.tr
-                      key={fine.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: index * 0.02 }}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    <td
+                      colSpan={6}
+                      className="px-6 py-8 text-center text-gray-500"
                     >
+                      No fines found
+                    </td>
+                  </tr>
+                ) : (
+                  filteredFines.map((fine) => (
+                    <tr key={fine.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <User className="h-4 w-4 text-gray-400 mr-2" />
-                          <span className="text-sm font-medium text-gray-900 dark:text-white">
-                            {fine.memberName}
-                          </span>
+                        <div className="text-sm font-medium text-gray-900">
+                          {fine.memberName}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                          ${fine.amount.toFixed(2)}
-                        </span>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${fine.amount.toFixed(2)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {fine.reason}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          {fine.reason}
-                        </span>
+                        <Badge
+                          className={`rounded-full px-3 py-1 text-xs ${
+                            fine.status === "PAID"
+                              ? "bg-green-100 text-green-800"
+                              : fine.status === "WAIVED"
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {fine.status}
+                        </Badge>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                          {new Date(fine.issuedDate).toLocaleDateString()}
-                        </span>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {new Date(fine.issuedDate).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getStatusBadge(fine.status)}
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex items-center justify-end gap-2">
+                          {fine.status === "PENDING" && (
+                            <>
+                              <Button
+                                onClick={() => handlePayFine(fine.id)}
+                                className="text-xs px-3 py-1 bg-green-600 text-white hover:bg-green-700 rounded-lg"
+                              >
+                                Mark Paid
+                              </Button>
+                              <Button
+                                onClick={() => handleWaiveFine(fine.id)}
+                                className="text-xs px-3 py-1 bg-blue-600 text-white hover:bg-blue-700 rounded-lg"
+                              >
+                                Waive
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            onClick={() => handleDeleteFine(fine.id)}
+                            className="text-xs px-2 py-1 bg-red-600 text-white hover:bg-red-700 rounded-lg"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {fine.status === "PENDING" && (
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => handlePayFine(fine.id)}
-                              className="bg-green-600 hover:bg-green-700 text-white"
-                            >
-                              Mark Paid
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleWaiveFine(fine.id)}
-                            >
-                              Waive
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
+
+      {showAddModal && (
+        <div
+          className="fixed inset-0 bg-gray-900/10 backdrop-blur-[2px] flex items-center justify-center z-50 p-4"
+          onClick={closeModals}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl border border-gray-300 p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-semibold text-gray-900">Add Fine</h3>
+              <button
+                onClick={closeModals}
+                className="text-gray-400 hover:text-gray-600 transition-colors rounded-lg p-1 hover:bg-gray-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {error && (
+              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+            <form onSubmit={handleSubmitAdd} className="space-y-4">
+              <div>
+                <Label
+                  htmlFor="member"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Member *
+                </Label>
+                <select
+                  id="member"
+                  value={formData.memberId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      memberId: Number(e.target.value),
+                    })
+                  }
+                  className="mt-1 block w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  required
+                >
+                  <option value={0}>Select member</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.username} ({member.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label
+                  htmlFor="transaction"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Transaction (Optional)
+                </Label>
+                <select
+                  id="transaction"
+                  value={formData.transactionId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      transactionId: Number(e.target.value),
+                    })
+                  }
+                  className="mt-1 block w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                >
+                  <option value={0}>None</option>
+                  {transactions.map((transaction) => (
+                    <option key={transaction.id} value={transaction.id}>
+                      {transaction.bookTitle} - {transaction.memberName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label
+                  htmlFor="amount"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Amount *
+                </Label>
+                <Input
+                  id="amount"
+                  type="number"
+                  step="0.01"
+                  value={formData.amount}
+                  onChange={(e) =>
+                    setFormData({ ...formData, amount: Number(e.target.value) })
+                  }
+                  className="mt-1 rounded-xl border-gray-200"
+                  required
+                />
+              </div>
+              <div>
+                <Label
+                  htmlFor="reason"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Reason *
+                </Label>
+                <select
+                  id="reason"
+                  value={formData.reason}
+                  onChange={(e) =>
+                    setFormData({ ...formData, reason: e.target.value })
+                  }
+                  className="mt-1 block w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  required
+                >
+                  <option value="OVERDUE">Overdue</option>
+                  <option value="DAMAGE">Damage</option>
+                  <option value="LOST">Lost</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div>
+                <Label
+                  htmlFor="description"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Description
+                </Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                  rows={3}
+                  className="mt-1 rounded-xl border-gray-200"
+                  placeholder="Additional notes..."
+                />
+              </div>
+              <div className="flex gap-3 pt-6 border-t border-gray-100">
+                <Button
+                  type="button"
+                  onClick={closeModals}
+                  className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 rounded-xl font-medium transition-colors"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 px-4 py-2.5 bg-gray-900 text-white hover:bg-gray-800 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium transition-all"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" />
+                      Create Fine
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
