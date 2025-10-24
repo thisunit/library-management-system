@@ -159,6 +159,22 @@ public class BorrowTransactionService {
         transactionRepository.saveAll(overdueTransactions);
     }
 
+    @Transactional
+    public void deleteTransaction(Long id) {
+        BorrowTransaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + id));
+        
+        // If book is still borrowed, make it available again
+        if (transaction.getStatus() == TransactionStatus.BORROWED || 
+            transaction.getStatus() == TransactionStatus.OVERDUE) {
+            Book book = transaction.getBook();
+            book.increaseAvailableQuantity();
+            bookRepository.save(book);
+        }
+        
+        transactionRepository.delete(transaction);
+    }
+
     private TransactionResponseDTO mapToResponseDTO(BorrowTransaction transaction) {
         return TransactionResponseDTO.builder()
                 .id(transaction.getId())
