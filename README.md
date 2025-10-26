@@ -1,4 +1,4 @@
-# BidWave
+# Library Management System
 
 **Status:** Under Construction
 
